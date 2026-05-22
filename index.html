@@ -3,254 +3,452 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>William Kieu (Banana) — DevOps/SRE → AI Platform Engineer</title>
+<title>🍌 Banana Catcher 🍌</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --border: #30363d;
-    --text: #c9d1d9;
-    --muted: #8b949e;
-    --accent: #58a6ff;
-    --green: #3fb950;
-    --orange: #d2991d;
-    --purple: #bc8cff;
-  }
-  html { scroll-behavior: smooth; }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    min-height: 100vh;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .game-wrapper {
+    position: relative;
+    width: 400px; height: 600px;
+    border: 3px solid #ffd700;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(255,215,0,0.3);
+  }
+  canvas {
+    display: block;
+    background: linear-gradient(180deg, #0f3460 0%, #1a1a2e 100%);
+    cursor: none;
   }
 
-  /* Navigation */
-  nav {
-    position: fixed; top: 0; width: 100%; z-index: 100;
-    background: rgba(13,17,23,0.9); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 2rem;
-    display: flex; justify-content: space-between; align-items: center;
+  #ui-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 12px; z-index: 10;
   }
-  nav .logo { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
-  nav .links { display: flex; gap: 1.5rem; list-style: none; }
-  nav .links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
-  nav .links a:hover { color: var(--text); }
-
-  /* Sections */
-  section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
-  h2 { font-size: 1.8rem; color: var(--accent); margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-  h3 { color: var(--text); margin: 1rem 0 0.5rem; }
-
-  /* Hero */
-  #hero { padding-top: 8rem; text-align: center; }
-  #hero .avatar { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--border); margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; margin-left: auto; margin-right: auto; font-size: 2.5rem; }
-  #hero h1 { font-size: 2.8rem; font-weight: 800; margin-bottom: 0.5rem; }
-  #hero h1 span { color: var(--accent); }
-  #hero .subtitle { font-size: 1.1rem; color: var(--muted); margin-bottom: 0.5rem; }
-  #hero .arrow { display: block; margin: 1.5rem auto 0; animation: bounce 1s infinite; color: var(--green); }
-  @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
-  #hero .badge { display: inline-block; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.8rem; margin: 0.5rem 0.3rem; font-size: 0.85rem; color: var(--muted); }
-
-  /* Terminal */
-  .terminal {
-    background: #0a0a0a; border: 1px solid var(--border); border-radius: 8px;
-    padding: 1.5rem; margin: 2rem 0; font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-    font-size: 0.9rem; overflow-x: auto;
+  .top-bar {
+    display: flex; justify-content: space-between;
+    color: white; font-weight: bold; font-size: 14px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    pointer-events: none;
   }
-  .terminal .prompt { color: var(--green); }
-  .terminal .cmd { color: var(--accent); }
-  .terminal .output { color: var(--muted); }
-  .terminal .cursor { animation: blink 1s step-end infinite; color: var(--green); }
-  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
-
-  /* Skills grid */
-  .skills-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem; margin-top: 1rem;
+  .score, .streak {
+    background: rgba(0,0,0,0.6);
+    padding: 4px 12px; border-radius: 8px;
+    border: 1px solid rgba(255,215,0,0.3);
   }
-  .skill-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 1.2rem; transition: transform 0.2s, border-color 0.2s;
-  }
-  .skill-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .skill-card h4 { color: var(--accent); font-size: 0.9rem; margin-bottom: 0.3rem; }
-  .skill-card p { color: var(--muted); font-size: 0.85rem; }
+  .streak { color: #ffd700; }
 
-  /* Timeline */
-  .timeline { border-left: 2px solid var(--border); padding-left: 2rem; margin: 1rem 0; }
-  .timeline-item { margin-bottom: 1.5rem; position: relative; }
-  .timeline-item::before {
-    content: ''; width: 10px; height: 10px; background: var(--accent);
-    border-radius: 50%; position: absolute; left: -2.4rem; top: 0.4rem;
+  #title-screen, #game-over-screen {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
+    transition: opacity 0.5s;
   }
-  .timeline-item .date { color: var(--muted); font-size: 0.85rem; }
-  .timeline-item .desc { margin-top: 0.2rem; }
+  #game-over-screen { display: none; }
+  #title-screen.hidden, #game-over-screen.hidden { display: none; }
 
-  /* Contact */
-  .contact-links { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .contact-links a {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 0.8rem 1.2rem; color: var(--text); text-decoration: none;
-    transition: border-color 0.2s, transform 0.2s;
+  #title-screen h1 { font-size: 3rem; margin-bottom: 0.5rem; }
+  #title-screen h1 span { display: inline-block; animation: bounce 1s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  #title-screen p {
+    color: #aaa; font-size: 0.9rem; margin-bottom: 1.5rem;
+    text-align: center; line-height: 1.5;
   }
-  .contact-links a:hover { border-color: var(--accent); transform: translateY(-1px); }
-
-  /* Footer */
-  footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
-  footer .heart { color: #f85149; }
-
-  @media (max-width: 600px) {
-    nav { padding: 0.75rem 1rem; }
-    nav .links { gap: 1rem; }
-    section { padding: 3rem 1rem; }
-    #hero h1 { font-size: 2rem; }
-    #hero { padding-top: 6rem; }
+  .btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e; border: none; padding: 14px 40px;
+    border-radius: 12px; font-size: 1.2rem; font-weight: bold;
+    cursor: pointer; pointer-events: auto;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 15px rgba(255,215,0,0.4);
   }
+  .btn:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,215,0,0.6); }
+  .btn:active { transform: scale(0.95); }
+
+  .controls-hint {
+    margin-top: 1rem; color: #666;
+    font-size: 0.75rem; text-align: center;
+  }
+
+  .profile-link {
+    position: absolute; bottom: 8px; right: 12px;
+    color: rgba(255,255,255,0.3); font-size: 0.7rem;
+    text-decoration: none; pointer-events: auto; z-index: 15;
+  }
+  .profile-link:hover { color: #ffd700; }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="logo">🍌 Banana</div>
-  <ul class="links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#focus">Focus</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
+<div class="game-wrapper">
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
 
-<section id="hero">
-  <div class="avatar">⚡</div>
-  <h1>William <span>Kieu</span></h1>
-  <p class="subtitle">DevOps / SRE → AI Platform Engineer</p>
-  <p class="subtitle" style="color:var(--green);font-weight:600">48 hours in 24 hours</p>
-  <div style="margin-top:1rem">
-    <span class="badge">☸️ Kubernetes</span>
-    <span class="badge">🔧 APISIX Gateway</span>
-    <span class="badge">🐳 Docker</span>
-    <span class="badge">🤖 AI/MLOps</span>
-  </div>
-  <div class="terminal">
-    <span class="prompt">banana@homelab:~$</span> <span class="cmd">whoami</span><br>
-    <span class="output">DevOps Engineer @ KiotViet | 23 | Ship daily | Target: Singapore Big Tech</span><br><br>
-    <span class="prompt">banana@homelab:~$</span> <span class="cmd">uptime</span><br>
-    <span class="output">3 years in production, zero maintenance window planned</span><br><br>
-    <span class="prompt">banana@homelab:~$</span> <span class="cmd">cat /etc/mindset</span><br>
-    <span class="output">// If others work 8h, I work 16h.</span><br>
-    <span class="output">// If others learn 1 thing, I learn 2.</span><br>
-    <span class="output">// Aggressive. No brakes. Ship daily.</span><br><br>
-    <span class="prompt">banana@homelab:~$</span> <span class="cursor">█</span>
-  </div>
-</section>
-
-<section id="about">
-  <h2>About Me</h2>
-  <p>
-    I'm <strong>William Kieu</strong> (aka <strong>Banana</strong> 🍌), a 23-year-old DevOps/SRE Engineer at 
-    <strong>KiotViet</strong> (FnB Platform Team), transitioning into AI Platform Engineering.
-  </p>
-  <div class="timeline" style="margin-top:1.5rem">
-    <div class="timeline-item">
-      <div class="date">Present</div>
-      <div class="desc"><strong>DevOps/SRE @ KiotViet</strong> — Managing production RKE2 clusters, APISIX Gateway, CI/CD pipelines for FnB platform serving thousands of merchants.</div>
-    </div>
-    <div class="timeline-item">
-      <div class="date">Target</div>
-      <div class="desc"><strong>AI Platform Engineer → Big Tech Singapore</strong> — Building AIDA Lab portfolio, targeting $20k/month, top 1%.</div>
-    </div>
-    <div class="timeline-item">
-      <div class="date">Vision</div>
-      <div class="desc">Automate everything. There's a script for that — or there will be.</div>
-    </div>
-  </div>
-</section>
-
-<section id="skills">
-  <h2>Skills & Stack</h2>
-  <div class="skills-grid">
-    <div class="skill-card">
-      <h4>☸️ Kubernetes</h4>
-      <p>RKE2 production/staging clusters, Helm, GitOps</p>
-    </div>
-    <div class="skill-card">
-      <h4>🔧 APISIX Gateway</h4>
-      <p>Core competency — routing, plugins, scaling</p>
-    </div>
-    <div class="skill-card">
-      <h4>🐳 Docker & Containers</h4>
-      <p>Docker Compose, containerization, multi-stage builds</p>
-    </div>
-    <div class="skill-card">
-      <h4>🔄 CI/CD</h4>
-      <p>GitHub Actions, GitLab CI, automated deployments</p>
-    </div>
-    <div class="skill-card">
-      <h4>📦 Infrastructure as Code</h4>
-      <p>Terraform, Ansible, declarative infrastructure</p>
-    </div>
-    <div class="skill-card">
-      <h4>🐍 Python</h4>
-      <p>Automation scripts, tooling, API integrations</p>
-    </div>
-    <div class="skill-card">
-      <h4>🔐 Secrets Management</h4>
-      <p>Doppler, HashiCorp Vault, zero-trust token policy</p>
-    </div>
-    <div class="skill-card">
-      <h4>📝 Neovim</h4>
-      <p>Power user — customized IDE-like workflow</p>
-    </div>
-  </div>
-</section>
-
-<section id="focus">
-  <h2>Current Focus</h2>
-  <div class="skills-grid">
-    <div class="skill-card" style="border-color:var(--purple)">
-      <h4 style="color:var(--purple)">🏗️ Homelab</h4>
-      <p>Setting up K8s cluster + Tailscale for personal infrastructure</p>
-    </div>
-    <div class="skill-card" style="border-color:var(--purple)">
-      <h4 style="color:var(--purple)">🤖 AIDA Lab</h4>
-      <p>Building AI platform portfolio: RAG, AI Gateway, agent orchestration</p>
-    </div>
-    <div class="skill-card" style="border-color:var(--purple)">
-      <h4 style="color:var(--purple)">🎯 IELTS 7.0+</h4>
-      <p>English proficiency for international career in Singapore</p>
-    </div>
-    <div class="skill-card" style="border-color:var(--purple)">
-      <h4 style="color:var(--purple)">💰 Financial Goal</h4>
-      <p>100 triệu VND/month net income. Buy a 3.5 tỷ house.</p>
+  <div id="ui-overlay">
+    <div class="top-bar">
+      <span class="score">🍌 <span id="scoreDisplay">0</span></span>
+      <span class="streak">🔥 Streak: <span id="streakDisplay">0</span></span>
     </div>
   </div>
 
-  <div class="terminal" style="margin-top:2rem">
-    <span class="prompt">banana@homelab:~$</span> <span class="cmd">cat 90-day-plan.md</span><br>
-    <span class="output">Week 1-4: K8s homelab + Tailscale mesh</span><br>
-    <span class="output">Week 5-8: AIDA Lab MVP: RAG pipeline + API Gateway</span><br>
-    <span class="output">Week 9-13: Portfolio polish, apply to Big Tech Singapore</span><br>
-    <span class="prompt">banana@homelab:~$</span> <span class="cursor">█</span>
+  <div id="title-screen">
+    <h1><span>🍌</span></h1>
+    <p>Catch as many bananas as you can!<br>Use <strong>← →</strong> arrows or <strong>mouse</strong> to move the basket.</p>
+    <button class="btn" id="startBtn">PLAY</button>
+    <div class="controls-hint">
+      🍌 William Kieu (Banana) — DevOps/SRE → AI Platform Engineer
+    </div>
   </div>
-</section>
 
-<section id="contact">
-  <h2>Contact</h2>
-  <div class="contact-links">
-    <a href="https://github.com/chu0jz013" target="_blank">💻 GitHub @chu0jz013</a>
-    <a href="mailto:williamkieu-devops@outlook.com">📧 Email</a>
-    <a href="https://github.com/banana-openclaw" target="_blank">🏢 Banana Labs (org)</a>
+  <div id="game-over-screen">
+    <h1 style="font-size:2rem;color:#ffd700;margin-bottom:0.5rem">Game Over!</h1>
+    <div style="font-size:3rem;margin-bottom:0.5rem">🍌</div>
+    <p style="color:white;font-size:1.2rem;margin-bottom:0.3rem">Your score: <strong id="finalScore" style="color:#ffd700">0</strong></p>
+    <p style="color:#888;font-size:0.9rem;margin-bottom:1.5rem">Best: <span id="bestScore" style="color:#ffd700">0</span></p>
+    <button class="btn" id="restartBtn">Play Again</button>
   </div>
-</section>
 
-<footer>
-  <p>Built with <span class="heart">❤️</span> by Banana — Automate everything. Ship daily. No excuses.</p>
-  <p style="margin-top:0.3rem;font-size:0.75rem">Powered by Claude AI + OpenClaw Gateway | 2026</p>
-</footer>
+  <a href="https://banana-openclaw.github.io/banana-profile" class="profile-link">🍌 visit profile</a>
+</div>
 
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 400, H = 600;
+
+// Game state
+let score = 0, streak = 0, bestStreak = 0, bestScore = parseInt(localStorage.getItem('bananaBest') || '0');
+let lives = 3, gameRunning = false, gameOver = false;
+let frame = 0;
+
+// Basket
+const basket = {
+  w: 70, h: 30,
+  x: W/2 - 35, y: H - 60,
+  speed: 6
+};
+
+// Bananas
+let bananas = [];
+const bananaImg = { size: 28 };
+
+// Particle effects
+let particles = [];
+let explosions = [];
+
+// Mouse tracking
+let mouseX = W/2;
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  mouseX = (e.clientX - rect.left) * scaleX;
+});
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (!gameRunning) return;
+  if (e.key === 'ArrowLeft') basket.x -= basket.speed;
+  if (e.key === 'ArrowRight') basket.x += basket.speed;
+  basket.x = Math.max(0, Math.min(W - basket.w, basket.x));
+});
+
+function spawnBanana() {
+  const speed = 1.5 + (score / 30);
+  bananas.push({
+    x: 20 + Math.random() * (W - 40),
+    y: -bananaImg.size,
+    size: 26 + Math.random() * 8,
+    speed: Math.min(speed, 5),
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.05
+  });
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+    particles.push({
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: 30 + Math.random() * 20, maxLife: 50,
+      color, size: 2 + Math.random() * 3
+    });
+  }
+}
+
+function spawnExplosion(x, y, count = 20) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 5;
+    const colors = ['#ffd700', '#ffaa00', '#ff6b6b', '#ff4757', '#ffffff'];
+    explosions.push({
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: 40 + Math.random() * 30, maxLife: 70,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: 3 + Math.random() * 5
+    });
+  }
+}
+
+function drawBasket() {
+  ctx.save();
+  ctx.translate(basket.x + basket.w/2, basket.y + basket.h/2);
+
+  // Basket body
+  ctx.fillStyle = '#8B4513';
+  ctx.beginPath();
+  ctx.moveTo(-basket.w/2, 0);
+  ctx.lineTo(-basket.w/2 + 5, basket.h);
+  ctx.lineTo(basket.w/2 - 5, basket.h);
+  ctx.lineTo(basket.w/2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Basket weave pattern
+  ctx.strokeStyle = '#6B3410';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const yy = (i+1) * basket.h / 6;
+    ctx.beginPath();
+    ctx.moveTo(-basket.w/2 + 5, yy);
+    ctx.lineTo(basket.w/2 - 5, yy);
+    ctx.stroke();
+  }
+
+  // Basket rim
+  ctx.strokeStyle = '#A0522D';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-basket.w/2 - 5, 0);
+  ctx.lineTo(basket.w/2 + 5, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawBanana(b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rotation);
+  const s = b.size;
+
+  // Banana body (crescent shape)
+  ctx.beginPath();
+  ctx.moveTo(-s/2, 0);
+  ctx.quadraticCurveTo(-s/4, -s, s/2, -s * 0.6);
+  ctx.quadraticCurveTo(s/2 + 4, -s/4, s/3, 0);
+  ctx.quadraticCurveTo(0, 4, -s/2, 0);
+  ctx.closePath();
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(-s/2, -s/2, s/2, s/2);
+  grad.addColorStop(0, '#FFE135');
+  grad.addColorStop(0.5, '#FFD700');
+  grad.addColorStop(1, '#DAA520');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Banana tip (brown)
+  ctx.fillStyle = '#8B4513';
+  ctx.beginPath();
+  ctx.arc(s/3 + 5, s/6, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Highlight shine
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(s/6, -s/3, s/4, s/6, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function update() {
+  if (!gameRunning || gameOver) return;
+
+  frame++;
+
+  // Spawn bananas
+  const spawnRate = Math.max(8, 25 - Math.floor(score / 10));
+  if (frame % spawnRate === 0) spawnBanana();
+  // Bonus spawning
+  if (streak >= 5 && frame % 5 === 0) spawnBanana();
+  if (streak >= 10 && frame % 3 === 0) spawnBanana();
+
+  // Mouse follow (smooth)
+  const targetX = mouseX - basket.w/2;
+  basket.x += (targetX - basket.x) * 0.2;
+  basket.x = Math.max(0, Math.min(W - basket.w, basket.x));
+
+  // Update bananas
+  for (let i = bananas.length - 1; i >= 0; i--) {
+    const b = bananas[i];
+    b.y += b.speed;
+    b.rotation += b.rotSpeed;
+
+    // Check collision with basket
+    if (b.y + b.size/2 > basket.y && b.y - b.size/2 < basket.y + basket.h &&
+        b.x + b.size/2 > basket.x && b.x - b.size/2 < basket.x + basket.w) {
+      // Caught!
+      score++;
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('bananaBest', bestScore.toString());
+      }
+      spawnParticles(b.x, b.y, '#ffd700', 12);
+      if (streak % 10 === 0) spawnExplosion(b.x, b.y, 25);
+      bananas.splice(i, 1);
+      continue;
+    }
+
+    // Missed (hit bottom)
+    if (b.y > H + 10) {
+      bananas.splice(i, 1);
+      lives--;
+      streak = 0;
+      if (lives <= 0) {
+        gameRunning = false;
+        gameOver = true;
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('bestScore').textContent = bestScore;
+        document.getElementById('game-over-screen').style.display = 'flex';
+      }
+    }
+  }
+
+  // Update particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.1; // gravity
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    const e = explosions[i];
+    e.x += e.vx; e.y += e.vy;
+    e.vy += 0.08;
+    e.vx *= 0.98;
+    e.life--;
+    if (e.life <= 0) explosions.splice(i, 1);
+  }
+
+  // Update displays
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('streakDisplay').textContent = streak;
+}
+
+function drawStars() {
+  for (let i = 0; i < 50; i++) {
+    const sx = (i * 137 + 50) % W;
+    const sy = (i * 89 + 30) % H;
+    const brightness = 150 + Math.sin(frame * 0.02 + i) * 80;
+    ctx.fillStyle = `rgba(255,255,255,${brightness/255 * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.5 + Math.sin(frame * 0.01 + i) * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawLives() {
+  for (let i = 0; i < lives; i++) {
+    ctx.font = '18px serif';
+    ctx.fillText('❤️', 12 + i * 24, H - 12);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0f3460');
+  grad.addColorStop(0.5, '#1a1a2e');
+  grad.addColorStop(1, '#16213e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  drawStars();
+
+  // Draw banana streak aura
+  if (streak >= 5 && gameRunning) {
+    const intensity = Math.min((streak - 5) / 15, 0.3);
+    ctx.fillStyle = `rgba(255,215,0,${intensity * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(basket.x + basket.w/2, basket.y + basket.h/2,
+      basket.w + streak * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Draw bananas
+  for (const b of bananas) drawBanana(b);
+
+  drawBasket();
+
+  // Draw particles
+  for (const p of particles) {
+    const alpha = p.life / p.maxLife;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  for (const e of explosions) {
+    const alpha = e.life / e.maxLife;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = e.color;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.size * alpha, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  drawLives();
+
+  // Game over overlay handled by CSS/HTML
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+// Start game
+document.getElementById('startBtn').addEventListener('click', () => {
+  score = 0; streak = 0; lives = 3; gameOver = false;
+  bananas = []; particles = []; explosions = [];
+  basket.x = W/2 - basket.w/2;
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('game-over-screen').style.display = 'none';
+  gameRunning = true;
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  score = 0; streak = 0; lives = 3; gameOver = false;
+  bananas = []; particles = []; explosions = [];
+  basket.x = W/2 - basket.w/2;
+  document.getElementById('game-over-screen').style.display = 'none';
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('streakDisplay').textContent = '0';
+  gameRunning = true;
+});
+
+gameLoop();
+</script>
 </body>
 </html>
