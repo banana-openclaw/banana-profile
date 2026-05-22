@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🍌 Banana Catcher 🍌</title>
+<title>🍎 Apple Catcher 🍎</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
   body {
@@ -15,10 +15,10 @@
   .game-wrapper {
     position: relative;
     width: 400px; height: 600px;
-    border: 3px solid #ffd700;
+    border: 3px solid #ff6b6b;
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 0 40px rgba(255,215,0,0.3);
+    box-shadow: 0 0 40px rgba(255,107,107,0.3);
   }
   canvas {
     display: block;
@@ -40,9 +40,9 @@
   .score, .streak {
     background: rgba(0,0,0,0.6);
     padding: 4px 12px; border-radius: 8px;
-    border: 1px solid rgba(255,215,0,0.3);
+    border: 1px solid rgba(255,107,107,0.3);
   }
-  .streak { color: #ffd700; }
+  .streak { color: #ff6b6b; }
 
   #title-screen, #game-over-screen {
     position: absolute; inset: 0; z-index: 20;
@@ -64,14 +64,14 @@
     text-align: center; line-height: 1.5;
   }
   .btn {
-    background: linear-gradient(135deg, #ffd700, #ffaa00);
-    color: #1a1a2e; border: none; padding: 14px 40px;
+    background: linear-gradient(135deg, #ff6b6b, #c92a2a);
+    color: white; border: none; padding: 14px 40px;
     border-radius: 12px; font-size: 1.2rem; font-weight: bold;
     cursor: pointer; pointer-events: auto;
     transition: transform 0.15s, box-shadow 0.15s;
-    box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+    box-shadow: 0 4px 15px rgba(255,107,107,0.4);
   }
-  .btn:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,215,0,0.6); }
+  .btn:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,107,107,0.6); }
   .btn:active { transform: scale(0.95); }
 
   .controls-hint {
@@ -84,7 +84,7 @@
     color: rgba(255,255,255,0.3); font-size: 0.7rem;
     text-decoration: none; pointer-events: auto; z-index: 15;
   }
-  .profile-link:hover { color: #ffd700; }
+  .profile-link:hover { color: #ff6b6b; }
 </style>
 </head>
 <body>
@@ -94,29 +94,29 @@
 
   <div id="ui-overlay">
     <div class="top-bar">
-      <span class="score">🍌 <span id="scoreDisplay">0</span></span>
+      <span class="score">🍎 <span id="scoreDisplay">0</span></span>
       <span class="streak">🔥 Streak: <span id="streakDisplay">0</span></span>
     </div>
   </div>
 
   <div id="title-screen">
-    <h1><span>🍌</span></h1>
-    <p>Catch as many bananas as you can!<br>Use <strong>← →</strong> arrows or <strong>mouse</strong> to move the basket.</p>
+    <h1><span>🍎</span></h1>
+    <p>Catch as many apples as you can!<br>Use <strong>← →</strong> arrows or <strong>mouse</strong> to move the basket.</p>
     <button class="btn" id="startBtn">PLAY</button>
     <div class="controls-hint">
-      🍌 William Kieu (Banana) — DevOps/SRE → AI Platform Engineer
+      🍎 William Kieu (Banana) — DevOps/SRE → AI Platform Engineer
     </div>
   </div>
 
   <div id="game-over-screen">
-    <h1 style="font-size:2rem;color:#ffd700;margin-bottom:0.5rem">Game Over!</h1>
-    <div style="font-size:3rem;margin-bottom:0.5rem">🍌</div>
-    <p style="color:white;font-size:1.2rem;margin-bottom:0.3rem">Your score: <strong id="finalScore" style="color:#ffd700">0</strong></p>
-    <p style="color:#888;font-size:0.9rem;margin-bottom:1.5rem">Best: <span id="bestScore" style="color:#ffd700">0</span></p>
+    <h1 style="font-size:2rem;color:#ff6b6b;margin-bottom:0.5rem">Game Over!</h1>
+    <div style="font-size:3rem;margin-bottom:0.5rem">🍎</div>
+    <p style="color:white;font-size:1.2rem;margin-bottom:0.3rem">Your score: <strong id="finalScore" style="color:#ff6b6b">0</strong></p>
+    <p style="color:#888;font-size:0.9rem;margin-bottom:1.5rem">Best: <span id="bestScore" style="color:#ff6b6b">0</span></p>
     <button class="btn" id="restartBtn">Play Again</button>
   </div>
 
-  <a href="https://banana-openclaw.github.io/banana-profile" class="profile-link">🍌 visit profile</a>
+  <a href="https://banana-openclaw.github.io/banana-profile" class="profile-link">🍎 visit profile</a>
 </div>
 
 <script>
@@ -125,7 +125,7 @@ const ctx = canvas.getContext('2d');
 const W = 400, H = 600;
 
 // Game state
-let score = 0, streak = 0, bestStreak = 0, bestScore = parseInt(localStorage.getItem('bananaBest') || '0');
+let score = 0, streak = 0, bestStreak = 0, bestScore = parseInt(localStorage.getItem('appleBest') || '0');
 let lives = 3, gameRunning = false, gameOver = false;
 let frame = 0;
 
@@ -136,9 +136,9 @@ const basket = {
   speed: 6
 };
 
-// Bananas
-let bananas = [];
-const bananaImg = { size: 28 };
+// Apples
+let apples = [];
+const appleSize = 26;
 
 // Particle effects
 let particles = [];
@@ -160,15 +160,16 @@ document.addEventListener('keydown', e => {
   basket.x = Math.max(0, Math.min(W - basket.w, basket.x));
 });
 
-function spawnBanana() {
+function spawnApple() {
   const speed = 1.5 + (score / 30);
-  bananas.push({
+  const sizes = [26, 28, 30];
+  apples.push({
     x: 20 + Math.random() * (W - 40),
-    y: -bananaImg.size,
-    size: 26 + Math.random() * 8,
+    y: -40,
+    size: sizes[Math.floor(Math.random() * sizes.length)],
     speed: Math.min(speed, 5),
-    rotation: Math.random() * Math.PI * 2,
-    rotSpeed: (Math.random() - 0.5) * 0.05
+    wobble: Math.random() * 0.2 - 0.1,
+    phase: Math.random() * Math.PI * 2
   });
 }
 
@@ -188,7 +189,7 @@ function spawnExplosion(x, y, count = 20) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 1 + Math.random() * 5;
-    const colors = ['#ffd700', '#ffaa00', '#ff6b6b', '#ff4757', '#ffffff'];
+    const colors = ['#ff6b6b', '#c92a2a', '#ff4444', '#ffaa00', '#ffffff'];
     explosions.push({
       x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       life: 40 + Math.random() * 30, maxLife: 70,
@@ -234,38 +235,47 @@ function drawBasket() {
   ctx.restore();
 }
 
-function drawBanana(b) {
+function drawApple(a) {
   ctx.save();
-  ctx.translate(b.x, b.y);
-  ctx.rotate(b.rotation);
-  const s = b.size;
+  ctx.translate(a.x + Math.sin(frame * 0.05 + a.phase) * 2, a.y);
+  const s = a.size;
 
-  // Banana body (crescent shape)
-  ctx.beginPath();
-  ctx.moveTo(-s/2, 0);
-  ctx.quadraticCurveTo(-s/4, -s, s/2, -s * 0.6);
-  ctx.quadraticCurveTo(s/2 + 4, -s/4, s/3, 0);
-  ctx.quadraticCurveTo(0, 4, -s/2, 0);
-  ctx.closePath();
-
-  // Gradient fill
-  const grad = ctx.createLinearGradient(-s/2, -s/2, s/2, s/2);
-  grad.addColorStop(0, '#FFE135');
-  grad.addColorStop(0.5, '#FFD700');
-  grad.addColorStop(1, '#DAA520');
+  // Apple body (circle with dimples at top)
+  const grad = ctx.createRadialGradient(-s/4, -s/4, 2, 0, 0, s);
+  grad.addColorStop(0, '#ff6b6b');
+  grad.addColorStop(0.5, '#e03131');
+  grad.addColorStop(0.8, '#c92a2a');
+  grad.addColorStop(1, '#a51e1e');
   ctx.fillStyle = grad;
+
+  ctx.beginPath();
+  ctx.arc(0, s/6, s/2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Banana tip (brown)
-  ctx.fillStyle = '#8B4513';
+  // Top indent
+  ctx.fillStyle = '#8b1a1a';
   ctx.beginPath();
-  ctx.arc(s/3 + 5, s/6, 3, 0, Math.PI * 2);
+  ctx.arc(0, -s/4, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stem
+  ctx.strokeStyle = '#5a3a1a';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -s/4);
+  ctx.lineTo(2, -s/2 - 4);
+  ctx.stroke();
+
+  // Leaf
+  ctx.fillStyle = '#2d8a2d';
+  ctx.beginPath();
+  ctx.ellipse(5, -s/2 - 2, 7, 4, 0.5, 0, Math.PI * 2);
   ctx.fill();
 
   // Highlight shine
-  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
   ctx.beginPath();
-  ctx.ellipse(s/6, -s/3, s/4, s/6, -0.3, 0, Math.PI * 2);
+  ctx.ellipse(-s/5, -s/6, s/4, s/5, -0.3, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -276,44 +286,42 @@ function update() {
 
   frame++;
 
-  // Spawn bananas
+  // Spawn apples
   const spawnRate = Math.max(8, 25 - Math.floor(score / 10));
-  if (frame % spawnRate === 0) spawnBanana();
-  // Bonus spawning
-  if (streak >= 5 && frame % 5 === 0) spawnBanana();
-  if (streak >= 10 && frame % 3 === 0) spawnBanana();
+  if (frame % spawnRate === 0) spawnApple();
+  if (streak >= 5 && frame % 5 === 0) spawnApple();
+  if (streak >= 10 && frame % 3 === 0) spawnApple();
 
   // Mouse follow (smooth)
   const targetX = mouseX - basket.w/2;
   basket.x += (targetX - basket.x) * 0.2;
   basket.x = Math.max(0, Math.min(W - basket.w, basket.x));
 
-  // Update bananas
-  for (let i = bananas.length - 1; i >= 0; i--) {
-    const b = bananas[i];
-    b.y += b.speed;
-    b.rotation += b.rotSpeed;
+  // Update apples
+  for (let i = apples.length - 1; i >= 0; i--) {
+    const a = apples[i];
+    a.y += a.speed;
 
     // Check collision with basket
-    if (b.y + b.size/2 > basket.y && b.y - b.size/2 < basket.y + basket.h &&
-        b.x + b.size/2 > basket.x && b.x - b.size/2 < basket.x + basket.w) {
+    if (a.y + a.size/2 > basket.y && a.y - a.size/2 < basket.y + basket.h &&
+        a.x + a.size/2 > basket.x && a.x - a.size/2 < basket.x + basket.w) {
       // Caught!
       score++;
       streak++;
       if (streak > bestStreak) bestStreak = streak;
       if (score > bestScore) {
         bestScore = score;
-        localStorage.setItem('bananaBest', bestScore.toString());
+        localStorage.setItem('appleBest', bestScore.toString());
       }
-      spawnParticles(b.x, b.y, '#ffd700', 12);
-      if (streak % 10 === 0) spawnExplosion(b.x, b.y, 25);
-      bananas.splice(i, 1);
+      spawnParticles(a.x, a.y, '#ff6b6b', 12);
+      if (streak % 10 === 0) spawnExplosion(a.x, a.y, 25);
+      apples.splice(i, 1);
       continue;
     }
 
     // Missed (hit bottom)
-    if (b.y > H + 10) {
-      bananas.splice(i, 1);
+    if (a.y > H + 10) {
+      apples.splice(i, 1);
       lives--;
       streak = 0;
       if (lives <= 0) {
@@ -330,7 +338,7 @@ function update() {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx; p.y += p.vy;
-    p.vy += 0.1; // gravity
+    p.vy += 0.1;
     p.life--;
     if (p.life <= 0) particles.splice(i, 1);
   }
@@ -344,7 +352,6 @@ function update() {
     if (e.life <= 0) explosions.splice(i, 1);
   }
 
-  // Update displays
   document.getElementById('scoreDisplay').textContent = score;
   document.getElementById('streakDisplay').textContent = streak;
 }
@@ -371,7 +378,6 @@ function drawLives() {
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
-  // Background gradient
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, '#0f3460');
   grad.addColorStop(0.5, '#1a1a2e');
@@ -381,22 +387,20 @@ function draw() {
 
   drawStars();
 
-  // Draw banana streak aura
+  // Streak aura
   if (streak >= 5 && gameRunning) {
     const intensity = Math.min((streak - 5) / 15, 0.3);
-    ctx.fillStyle = `rgba(255,215,0,${intensity * 0.5})`;
+    ctx.fillStyle = `rgba(255,107,107,${intensity * 0.5})`;
     ctx.beginPath();
     ctx.arc(basket.x + basket.w/2, basket.y + basket.h/2,
       basket.w + streak * 2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Draw bananas
-  for (const b of bananas) drawBanana(b);
+  for (const a of apples) drawApple(a);
 
   drawBasket();
 
-  // Draw particles
   for (const p of particles) {
     const alpha = p.life / p.maxLife;
     ctx.globalAlpha = alpha;
@@ -418,8 +422,6 @@ function draw() {
   ctx.globalAlpha = 1;
 
   drawLives();
-
-  // Game over overlay handled by CSS/HTML
 }
 
 function gameLoop() {
@@ -431,7 +433,7 @@ function gameLoop() {
 // Start game
 document.getElementById('startBtn').addEventListener('click', () => {
   score = 0; streak = 0; lives = 3; gameOver = false;
-  bananas = []; particles = []; explosions = [];
+  apples = []; particles = []; explosions = [];
   basket.x = W/2 - basket.w/2;
   document.getElementById('title-screen').classList.add('hidden');
   document.getElementById('game-over-screen').style.display = 'none';
@@ -440,7 +442,7 @@ document.getElementById('startBtn').addEventListener('click', () => {
 
 document.getElementById('restartBtn').addEventListener('click', () => {
   score = 0; streak = 0; lives = 3; gameOver = false;
-  bananas = []; particles = []; explosions = [];
+  apples = []; particles = []; explosions = [];
   basket.x = W/2 - basket.w/2;
   document.getElementById('game-over-screen').style.display = 'none';
   document.getElementById('scoreDisplay').textContent = '0';
